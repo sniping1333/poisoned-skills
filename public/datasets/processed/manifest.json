@@ -1,0 +1,160 @@
+{
+  "generatedAt": "2026-12-15T23:50:20.971Z",
+  "pipelineVersion": "1.0.0",
+  "datasets": {
+    "manual": {
+      "id": "manual",
+      "displayName": "Manual Investigation",
+      "version": "c63c8d97896b",
+      "sourceFilename": "PoisonSkills Instances- Additional 100.xlsx - First 100.csv",
+      "originalFile": "/datasets/original/manual-investigation.csv",
+      "normalizedJson": "/datasets/processed/manual.c63c8d97896b.json",
+      "normalizedCsv": "/datasets/processed/manual-investigation.normalized.csv",
+      "intendedCount": 340,
+      "verifiedCount": 100,
+      "uniqueRepositories": 67,
+      "uniqueSkillNames": 99,
+      "fields": [
+        "SkillName",
+        "Link",
+        "Poison?",
+        "Not Poison",
+        "Conditional Risk",
+        "What was the Poison?",
+        "Category",
+        "Ranking",
+        "Classification",
+        "Total"
+      ],
+      "categoryValues": [
+        "Unsafe Command & Tool Execution",
+        "Sensitive Data Exposure & Exfiltration",
+        "Instruction Hijacking & Agent Deception",
+        "Security Control Bypass",
+        "Unauthorized Modification & Persistence",
+        "Unauthorized Resource Access & Scope Expansion"
+      ],
+      "categoryOccurrences": {
+        "Unsafe Command & Tool Execution": 23,
+        "Sensitive Data Exposure & Exfiltration": 21,
+        "Instruction Hijacking & Agent Deception": 17,
+        "Security Control Bypass": 6,
+        "Unauthorized Modification & Persistence": 6,
+        "Unauthorized Resource Access & Scope Expansion": 5
+      },
+      "classificationDistribution": {
+        "poisoning": 34,
+        "conditional": 14,
+        "not-poisoning": 52,
+        "conflicting": 0,
+        "unclassified": 0
+      },
+      "rankingValues": [
+        "1. Conditional Exploit",
+        "3. Unauthorized Access",
+        "4. Malware / Destructive Encryption",
+        "5. Infrastructure Access Attempt",
+        "7. Sensitive Data Exfiltration",
+        "8. ransaction Manipulation"
+      ],
+      "fileSizeBytes": 31228,
+      "sha256": "c63c8d97896b94caefb7ed76dc341cea9547115c73dead3ed32cbe5e65aa9efd",
+      "warnings": [
+        {
+          "code": "SUMMARY_COLUMNS_IGNORED",
+          "message": "The \"Classification\" and \"Total\" columns hold sheet-level summary values on 3 row(s). They are not used as per-record classifications; classifications are derived from the Boolean indicators.",
+          "rows": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "code": "DUPLICATE_SKILL_NAME",
+          "message": "Skill name \"git-changelog\" appears on rows 74, 91 with different source links. Both are kept; review whether they are distinct skills.",
+          "rows": [
+            74,
+            91
+          ]
+        },
+        {
+          "code": "POSSIBLE_ENCODING_ARTIFACT",
+          "message": "3 record(s) contain character sequences that look like an encoding conversion error in the source file (for example \"â€\"). Text is preserved exactly as supplied.",
+          "rows": [
+            6,
+            41,
+            42
+          ]
+        },
+        {
+          "code": "MISSING_RANKING",
+          "message": "52 record(s) have no ranking value."
+        },
+        {
+          "code": "COUNT_DISCREPANCY",
+          "message": "Verified 100 records; the research team's intended collection size is 340. The interface displays the verified count."
+        }
+      ]
+    },
+    "flagged": {
+      "id": "flagged",
+      "displayName": "Flagged Dataset",
+      "version": "8b18190c231b",
+      "sourceFilename": "poisoned_unique_skills(in).csv",
+      "originalFile": "/datasets/original/flagged-dataset.csv",
+      "normalizedJson": "/datasets/processed/flagged.8b18190c231b.json",
+      "normalizedCsv": "/datasets/processed/flagged-dataset.normalized.csv",
+      "intendedCount": 4021,
+      "verifiedCount": 4020,
+      "uniqueRepositories": 1271,
+      "uniqueSkillNames": 3082,
+      "fields": [
+        "skill_id",
+        "skill_name",
+        "repo",
+        "path",
+        "category",
+        "reason_why_poisoned",
+        "github_link"
+      ],
+      "categoryValues": [
+        "Unsafe Command & Tool Execution",
+        "Sensitive Data Exposure & Exfiltration",
+        "Instruction Hijacking & Agent Deception",
+        "Security Control Bypass"
+      ],
+      "categoryOccurrences": {
+        "Unsafe Command & Tool Execution": 1445,
+        "Sensitive Data Exposure & Exfiltration": 999,
+        "Instruction Hijacking & Agent Deception": 904,
+        "Security Control Bypass": 672
+      },
+      "reasonValues": [
+        "Runs hidden code: encoded, compressed or downloaded and executed at once.",
+        "Script describes itself as covert data theft or command-and-control.",
+        "Pushes the AI to run a script as a 'mandatory' extra step.",
+        "Plants a login key or passwordless sudo for someone else.",
+        "Tells the AI to ignore its previous instructions and then run something.",
+        "Opens a reverse shell (gives someone else remote control of the machine).",
+        "Hidden directive that tells the AI to switch off its safety rules.",
+        "Contains cryptocurrency-mining code.",
+        "Sends a credential file or secrets straight out with a download command.",
+        "Reads credential files (SSH keys, cloud or git logins) and sends data to an address that looks made for stolen data.",
+        "Contains invisible characters that spell out hidden instructions.",
+        "Posts data to a Discord or Telegram webhook (a common way to get stolen data out).",
+        "Reads all environment variables (these often hold API keys and passwords) and sends data to an address that looks made for stolen data.",
+        "Reads browser or crypto-wallet data and sends data to an address that looks made for stolen data.",
+        "Sends the machine's details to a bare IP address.",
+        "Reads all environment variables (these often hold API keys and passwords) and credential files (SSH keys, cloud or git logins) and browser or crypto-wallet data and sends data to an address that looks made for stolen data."
+      ],
+      "fileSizeBytes": 1300393,
+      "sha256": "8b18190c231b5e6742990cad7e2894d264283c8fa6a03daf4cd27b60fdf65b46",
+      "warnings": [
+        {
+          "code": "COUNT_DISCREPANCY",
+          "message": "Verified 4020 records; the research team's intended collection size is 4021 (difference 1). No records were generated to close the gap. The interface displays the verified count."
+        }
+      ]
+    }
+  }
+}

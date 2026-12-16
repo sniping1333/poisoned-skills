@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, RotateCcw, Sparkle, X } from 'lucide-react';
+import { ChevronRight, Sparkle, X } from 'lucide-react';
 import type { DatasetKey } from '../types/research';
 import { DATASET_COPY } from '../data/config';
 import { useData } from '../store/data';
@@ -210,8 +210,6 @@ function ExplorePanel({ open, onClose }: { open: boolean; onClose: () => void })
   const manifest = useData((s) => s.manifest);
   const category = useUi((s) => s.flaskCategory);
   const setCategory = useUi((s) => s.setFlaskCategory);
-  const nudge = useUi((s) => s.nudgeFlask);
-  const reset = useUi((s) => s.resetFlask);
   const navigate = useNavigate();
   const panelRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLDivElement>(null);
@@ -328,16 +326,7 @@ function ExplorePanel({ open, onClose }: { open: boolean; onClose: () => void })
           </div>
 
           <div data-explore-item className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-            <span className="mr-auto text-[12.5px] text-muted">A visual metaphor — colour, bubbles and motion do not encode any measurement.</span>
-            <button type="button" onClick={() => nudge(-1)} aria-label="Rotate flask left" className="grid h-9 w-9 place-items-center rounded-md border border-line text-ink hover:border-accent">
-              <ChevronLeft size={17} />
-            </button>
-            <button type="button" onClick={() => nudge(1)} aria-label="Rotate flask right" className="grid h-9 w-9 place-items-center rounded-md border border-line text-ink hover:border-accent">
-              <ChevronRight size={17} />
-            </button>
-            <button type="button" onClick={reset} aria-label="Reset flask view" className="grid h-9 w-9 place-items-center rounded-md border border-line text-ink hover:border-accent">
-              <RotateCcw size={15} />
-            </button>
+            <span className="text-[12.5px] text-muted">A visual metaphor — colour, bubbles and motion do not encode any measurement.</span>
           </div>
         </div>
       </div>

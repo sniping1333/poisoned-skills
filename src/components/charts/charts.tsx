@@ -473,6 +473,7 @@ export function HeatMatrix({
   columnNoun = 'flagged category',
   labelWidth = '13.5rem',
   monoLabels = true,
+  showShare = false,
   selected,
   onSelect,
 }: {
@@ -489,6 +490,8 @@ export function HeatMatrix({
   labelWidth?: string;
   /** Row labels in the monospace face (identifiers) or the text face (names). */
   monoLabels?: boolean;
+  /** Show each cell as a whole-number share of its row total (shaded by that share) instead of a count. */
+  showShare?: boolean;
   selected?: string | null;
   onSelect?: (row: string, col: string, count: number) => void;
 }) {
@@ -497,6 +500,7 @@ export function HeatMatrix({
   const [hover, setHover] = useState<{ r: string; c: string } | null>(null);
   const max = d3.max(rows.flatMap((r) => columns.map((c) => value(r, c)))) ?? 1;
   const alpha = d3.scaleSqrt().domain([0, max]).range([0, 0.85]);
+  const shareAlpha = d3.scaleSqrt().domain([0, 100]).range([0, 0.85]);
   useLayoutEffect(() => {
     const el = root.current;
     if (!el || isReducedMotion()) return;
@@ -506,6 +510,8 @@ export function HeatMatrix({
     return () => ctx.revert();
   }, [revealKey]);
   const rowTotal = (r: string) => columns.reduce((a, c) => a + value(r, c), 0);
+  const share = (r: string, v: number) => (rowTotal(r) ? Math.round((v / rowTotal(r)) * 100) : 0);
+  const shadeOf = (r: string, v: number) => (showShare ? shareAlpha(share(r, v)) : alpha(v));
   return (
     <div ref={root} className="relative" onPointerLeave={() => (setHover(null), setTip(null))}>
       <div className="scroll-thin overflow-x-auto">
@@ -540,20 +546,20 @@ export function HeatMatrix({
                     type="button"
                     key={c}
                     disabled={!v}
-                    aria-label={`${r}, ${c}: ${fmt(v)} records`}
+                    aria-label={`${r}, ${c}: ${fmt(v)} records${showShare ? `, ${share(r, v)}% of the row` : ''}`}
                     onClick={() => v && onSelect?.(r, c, v)}
                     onPointerEnter={(e) => show(e.currentTarget)}
                     onFocus={(e) => show(e.currentTarget)}
                     onBlur={() => (setHover(null), setTip(null))}
                     className="heat-cell t-num flex h-9 items-center justify-center rounded-[3px] text-[12.5px] transition-opacity duration-200 disabled:cursor-default"
                     style={{
-                      background: v ? `color-mix(in srgb, var(--c-accent) ${Math.round(alpha(v) * 100)}%, var(--c-surface))` : 'color-mix(in srgb, var(--c-line) 35%, transparent)',
-                      color: alpha(v) > 0.5 ? '#fff' : 'var(--c-ink)',
+                      background: v ? `color-mix(in srgb, var(--c-accent) ${Math.round(shadeOf(r, v) * 100)}%, var(--c-surface))` : 'color-mix(in srgb, var(--c-line) 35%, transparent)',
+                      color: shadeOf(r, v) > 0.5 ? '#fff' : 'var(--c-ink)',
                       opacity: dim ? 0.45 : 1,
                       boxShadow: selected === id ? 'inset 0 0 0 2px var(--c-ink)' : undefined,
                     }}
                   >
-                    {v ? fmt(v) : '·'}
+                    {v ? (showShare ? `${share(r, v)}%` : fmt(v)) : '·'}
                   </button>
                 );
               })}

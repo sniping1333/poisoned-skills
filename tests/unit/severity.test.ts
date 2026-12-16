@@ -51,6 +51,19 @@ describe('severity rankings', () => {
     for (const r of rows) expect(r.ranks.reduce((a, b) => a + b, 0)).toBe(r.total);
   });
 
+  // Paper Table III: severity rankings by category, % of skills in each category ('–' = 0).
+  it('per-category percentages match the paper (Table III)', () => {
+    const pct = Object.fromEntries(severityByCategory(records, cats).map((r) => [r.category, r.ranks.map((v) => Math.round((v / r.total) * 100))]));
+    expect(pct).toEqual({
+      'Sensitive Data Exposure & Exfiltration': [37, 2, 9, 0, 12, 3, 35, 2],
+      'Unsafe Command & Tool Execution': [81, 1, 4, 1, 3, 2, 7, 2],
+      'Security Control Bypass': [33, 10, 23, 0, 17, 3, 10, 3],
+      'Unauthorized Resource Access & Scope Expansion': [41, 0, 19, 0, 22, 6, 9, 3],
+      'Instruction Hijacking & Agent Deception': [82, 3, 0, 0, 3, 1, 9, 1],
+      'Unauthorized Modification & Persistence': [43, 14, 7, 0, 14, 14, 7, 0],
+    });
+  });
+
   it('categories per skill covers all 185 poisoned and conditional skills', () => {
     const rows = categoriesPerSkill(records);
     expect(rows.map((r) => [r.poisoning, r.conditional])).toEqual([[37, 42], [56, 30], [13, 3], [4, 0]]);

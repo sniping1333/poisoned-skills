@@ -363,14 +363,14 @@ function ManualFindings({ records, version, selection, select, card }: SectionPr
           id="fig-severity-category"
           index="6"
           title="Severity within security categories"
-          description="For each security category, how many of its skills were given each severity rank (1 to 8, where 1 is the lowest)."
-          note={<>Occurrence-based: a skill with several categories appears in each of its category rows. Select a cell to open those records.</>}
+          description="For each security category, the percentage of its skills given each severity rank (1 to 8, where 1 is the lowest)."
+          note={<>Percentages are of each category's skills, rounded to whole numbers, so a row may not add up to exactly 100%. Occurrence-based: a skill with several categories appears in each of its category rows. Select a cell to open those records.</>}
           className="lg:col-span-12"
           table={
             <DataTable
               caption="Severity within security categories"
               columns={['Security category', ...SEVERITY_RANKS.map((r) => `${r.rank}. ${r.name}`), 'Rank 1', 'Ranks 2–8', 'Total']}
-              rows={catSeverity.map((c) => [c.category, ...c.ranks, c.level1, c.level2to8, c.total])}
+              rows={catSeverity.map((c) => [c.category, ...[...c.ranks, c.level1, c.level2to8].map((v) => (v ? `${v} (${Math.round((v / c.total) * 100)}%)` : '–')), c.total])}
             />
           }
           footer={card('severity-category')}
@@ -385,6 +385,7 @@ function ManualFindings({ records, version, selection, select, card }: SectionPr
             columnNoun="severity rank"
             labelWidth={narrow ? '9.5rem' : '21rem'}
             monoLabels={false}
+            showShare
             selected={selection?.figure === 'severity-category' ? selection.key ?? null : null}
             onSelect={(row, col, count) => {
               const rank = rankColumns.indexOf(col) + 1;

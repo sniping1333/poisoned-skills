@@ -1,7 +1,9 @@
 /**
  * Results reported in the research paper for the complete manual review (340 flagged skills).
  * These are published figures, transcribed exactly as printed; they are NOT computed from the
- * dataset files loaded by this site (which currently contain 100 of the 340 manual records).
+ * dataset files loaded by this site. Against the 340-record manual dataset, one poisoned skill is
+ * counted under a different set (dataset: 40 Instruction Hijacking + Unsafe Command, 9 Instruction
+ * Hijacking only; published: 39 and 10). The table is kept exactly as published.
  * tests/unit/published.test.ts checks every total and printed percentage against the counts.
  */
 

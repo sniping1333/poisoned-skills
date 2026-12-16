@@ -36,7 +36,7 @@ const PROCESSED = resolve(root, 'public/datasets/processed');
 const SOURCES = {
   manual: {
     file: 'manual-investigation.csv',
-    sourceFilename: 'PoisonSkills Instances- Additional 100.xlsx - First 100.csv',
+    sourceFilename: 'PoisonSkills Instances- 340 Review.xlsx - 340 Reviews.csv',
     displayName: 'Manual Investigation',
     intended: 340,
   },

@@ -16,7 +16,7 @@ test.describe('repository', () => {
     const errors = trackErrors(page);
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('What lies beneath the skill?');
-    await expect(page.locator('a[aria-label^="Manual Investigation"]')).toContainText('100');
+    await expect(page.locator('a[aria-label^="Manual Investigation"]')).toContainText('340');
     await expect(page.locator('a[aria-label^="Flagged Dataset"]')).toContainText('4,020');
     const body = (await page.locator('body').innerText()).toLowerCase();
     expect(body).not.toContain('ai-generated');
@@ -107,7 +107,7 @@ test.describe('workspace', () => {
     await page.goto('/manual');
     await page.locator('aside[aria-label="Filters"] label', { hasText: /^Poisoning/ }).click();
     await expect(page).toHaveURL(/class=poisoning/);
-    await expect(page.getByText(/Showing\s+1–25\s+of\s+34/)).toBeVisible();
+    await expect(page.getByText(/Showing\s+1–25\s+of\s+110/)).toBeVisible();
   });
 
   test('table supports keyboard selection', async ({ page }) => {
@@ -208,7 +208,7 @@ test.describe('mobile', () => {
     await page.getByRole('button', { name: 'Filters', exact: true }).click();
     const sheet = page.getByRole('dialog', { name: 'Filters' });
     await sheet.locator('label', { hasText: /^Conditional risk/ }).click();
-    await sheet.getByRole('button', { name: /Show 14 instances/ }).click();
+    await sheet.getByRole('button', { name: /Show 75 instances/ }).click();
     await expect(page).toHaveURL(/class=conditional/);
   });
 });

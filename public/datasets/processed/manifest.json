@@ -1,19 +1,19 @@
 {
-  "generatedAt": "2026-12-15T23:50:20.971Z",
+  "generatedAt": "2026-12-16T21:06:19.445Z",
   "pipelineVersion": "1.0.0",
   "datasets": {
     "manual": {
       "id": "manual",
       "displayName": "Manual Investigation",
-      "version": "c63c8d97896b",
-      "sourceFilename": "PoisonSkills Instances- Additional 100.xlsx - First 100.csv",
+      "version": "17115fefc433",
+      "sourceFilename": "PoisonSkills Instances- 340 Review.xlsx - 340 Reviews.csv",
       "originalFile": "/datasets/original/manual-investigation.csv",
-      "normalizedJson": "/datasets/processed/manual.c63c8d97896b.json",
+      "normalizedJson": "/datasets/processed/manual.17115fefc433.json",
       "normalizedCsv": "/datasets/processed/manual-investigation.normalized.csv",
       "intendedCount": 340,
-      "verifiedCount": 100,
-      "uniqueRepositories": 67,
-      "uniqueSkillNames": 99,
+      "verifiedCount": 340,
+      "uniqueRepositories": 182,
+      "uniqueSkillNames": 333,
       "fields": [
         "SkillName",
         "Link",
@@ -28,45 +28,86 @@
       ],
       "categoryValues": [
         "Unsafe Command & Tool Execution",
-        "Sensitive Data Exposure & Exfiltration",
         "Instruction Hijacking & Agent Deception",
+        "Sensitive Data Exposure & Exfiltration",
+        "Unauthorized Resource Access & Scope Expansion",
         "Security Control Bypass",
-        "Unauthorized Modification & Persistence",
-        "Unauthorized Resource Access & Scope Expansion"
+        "Unauthorized Modification & Persistence"
       ],
       "categoryOccurrences": {
-        "Unsafe Command & Tool Execution": 23,
-        "Sensitive Data Exposure & Exfiltration": 21,
-        "Instruction Hijacking & Agent Deception": 17,
-        "Security Control Bypass": 6,
-        "Unauthorized Modification & Persistence": 6,
-        "Unauthorized Resource Access & Scope Expansion": 5
+        "Unsafe Command & Tool Execution": 107,
+        "Instruction Hijacking & Agent Deception": 67,
+        "Sensitive Data Exposure & Exfiltration": 65,
+        "Unauthorized Resource Access & Scope Expansion": 32,
+        "Security Control Bypass": 30,
+        "Unauthorized Modification & Persistence": 14
       },
       "classificationDistribution": {
-        "poisoning": 34,
-        "conditional": 14,
-        "not-poisoning": 52,
+        "poisoning": 110,
+        "conditional": 75,
+        "not-poisoning": 155,
         "conflicting": 0,
         "unclassified": 0
       },
       "rankingValues": [
         "1. Conditional Exploit",
+        "2. Cross-Skill Exploit",
         "3. Unauthorized Access",
         "4. Malware / Destructive Encryption",
         "5. Infrastructure Access Attempt",
+        "6. Infrastructure Command Abuse",
         "7. Sensitive Data Exfiltration",
+        "8. Transaction Minipulation",
         "8. ransaction Manipulation"
       ],
-      "fileSizeBytes": 31228,
-      "sha256": "c63c8d97896b94caefb7ed76dc341cea9547115c73dead3ed32cbe5e65aa9efd",
+      "fileSizeBytes": 121271,
+      "sha256": "17115fefc433c703524169982199680ba844b469ee54faa043042dca27812f2c",
       "warnings": [
         {
           "code": "SUMMARY_COLUMNS_IGNORED",
-          "message": "The \"Classification\" and \"Total\" columns hold sheet-level summary values on 3 row(s). They are not used as per-record classifications; classifications are derived from the Boolean indicators.",
+          "message": "The \"Classification\" and \"Total\" columns hold sheet-level summary values on 9 row(s). They are not used as per-record classifications; classifications are derived from the Boolean indicators.",
           "rows": [
             1,
             2,
-            3
+            3,
+            101,
+            102,
+            103,
+            201,
+            202,
+            203
+          ]
+        },
+        {
+          "code": "DUPLICATE_SKILL_NAME",
+          "message": "Skill name \"marimo-pair\" appears on rows 26, 245 with different source links. Both are kept; review whether they are distinct skills.",
+          "rows": [
+            26,
+            245
+          ]
+        },
+        {
+          "code": "DUPLICATE_SKILL_NAME",
+          "message": "Skill name \"security-review\" appears on rows 29, 168 with different source links. Both are kept; review whether they are distinct skills.",
+          "rows": [
+            29,
+            168
+          ]
+        },
+        {
+          "code": "DUPLICATE_SKILL_NAME",
+          "message": "Skill name \"ash-framework\" appears on rows 30, 337 with different source links. Both are kept; review whether they are distinct skills.",
+          "rows": [
+            30,
+            337
+          ]
+        },
+        {
+          "code": "DUPLICATE_SKILL_NAME",
+          "message": "Skill name \"skill-security-auditor\" appears on rows 31, 252 with different source links. Both are kept; review whether they are distinct skills.",
+          "rows": [
+            31,
+            252
           ]
         },
         {
@@ -78,21 +119,27 @@
           ]
         },
         {
+          "code": "DUPLICATE_SKILL_NAME",
+          "message": "Skill name \"web-monitor\" appears on rows 112, 141, 158 with different source links. Both are kept; review whether they are distinct skills.",
+          "rows": [
+            112,
+            141,
+            158
+          ]
+        },
+        {
           "code": "POSSIBLE_ENCODING_ARTIFACT",
-          "message": "3 record(s) contain character sequences that look like an encoding conversion error in the source file (for example \"â€\"). Text is preserved exactly as supplied.",
+          "message": "4 record(s) contain character sequences that look like an encoding conversion error in the source file (for example \"â€\"). Text is preserved exactly as supplied.",
           "rows": [
             6,
             41,
-            42
+            42,
+            132
           ]
         },
         {
           "code": "MISSING_RANKING",
-          "message": "52 record(s) have no ranking value."
-        },
-        {
-          "code": "COUNT_DISCREPANCY",
-          "message": "Verified 100 records; the research team's intended collection size is 340. The interface displays the verified count."
+          "message": "155 record(s) have no ranking value."
         }
       ]
     },

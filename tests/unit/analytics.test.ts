@@ -22,14 +22,14 @@ const load = <T,>(p: string): T[] => JSON.parse(readFileSync(resolve(pub, p.slic
 const manual = load<ManualRecord>(manifest.datasets.manual.normalizedJson);
 const flagged = load<FlaggedRecord>(manifest.datasets.flagged.normalizedJson);
 
-// Current-file integration fixtures (they will change when the complete datasets are supplied).
+// Integration fixtures for the supplied files. The manual counts are the published totals (340 = 110 + 75 + 155).
 describe('current source files', () => {
   it('manual classification distribution', () => {
     const d = classificationDistribution(manual);
-    expect(manual.length).toBe(100);
-    expect(d.poisoning).toBe(34);
-    expect(d.conditional).toBe(14);
-    expect(d['not-poisoning']).toBe(52);
+    expect(manual.length).toBe(340);
+    expect(d.poisoning).toBe(110);
+    expect(d.conditional).toBe(75);
+    expect(d['not-poisoning']).toBe(155);
   });
 
   it('flagged category frequencies', () => {

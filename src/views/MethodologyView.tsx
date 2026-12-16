@@ -72,8 +72,8 @@ export default function MethodologyView() {
       {
         title: 'Sample selection',
         facts: [
-          { value: m.length, text: <>manually investigated records are in the supplied file{intendedManual ? <> (the research team's intended collection is <span className="t-num">{intendedManual}</span>)</> : null}.</> },
-          { text: 'The manual collection is not presented as an estimate of how common poisoning is across all agent skills; the sampling method has not yet been documented here.' },
+          { value: m.length, text: <>manually investigated records are in the supplied file{intendedManual && intendedManual !== m.length ? <> (the research team's intended collection is <span className="t-num">{intendedManual}</span>)</> : null}.</> },
+          { text: 'The manual collection is a random sample of the eligible flagged skills (see the study overview above). It is not presented as an estimate of how common poisoning is across all agent skills.' },
         ],
         procedure: null,
       },

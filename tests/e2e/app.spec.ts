@@ -134,6 +134,21 @@ test.describe('published results', () => {
     await expect(table.locator('tfoot')).toContainText('185 (100%)');
     await expect(page.getByText(/complete review of\s+340\s+flagged skills/)).toBeVisible();
   });
+
+  test('Figure 2 taxonomy shows all 29 subcategories and links each category to its records', async ({ page }) => {
+    await page.goto('/framework');
+    const fig = page.getByRole('figure', { name: 'Taxonomy of Poisoned Skills' });
+    await fig.scrollIntoViewIfNeeded();
+    await expect(fig).toContainText('Research paper · Figure 2');
+    await expect(fig.getByRole('list', { name: /^Subcategories of / })).toHaveCount(6);
+    await expect(fig.locator('ul[aria-label^="Subcategories of"] > li')).toHaveCount(29);
+    await expect(fig.getByRole('list', { name: 'Subcategories of Instruction Hijacking & Agent Deception' })).toContainText('Result Fabrication');
+    const link = fig.getByRole('link', { name: /^Security Control Bypass: 5 subcategories/ });
+    await link.focus();
+    await expect(link).toBeFocused();
+    await link.press('Enter');
+    await expect(page).toHaveURL(/\/manual\?.*Security\+Control\+Bypass|\/manual\?.*Security%20Control%20Bypass/);
+  });
 });
 
 test.describe('accessibility basics', () => {

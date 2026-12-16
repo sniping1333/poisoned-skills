@@ -9,6 +9,7 @@ import { EditorialPage } from '../components/research/EditorialPage';
 import { ClassDot } from '../components/research/ClassDot';
 import { CategoryIcon } from '../components/research/CategoryIcon';
 import { SectionTabs } from '../components/research/SectionTabs';
+import { TaxonomyDiagram } from '../components/charts/TaxonomyDiagram';
 import { datasetUrl } from '../utils/urlState';
 import { gsap, EASE, isReducedMotion } from '../animation/motion';
 
@@ -103,6 +104,15 @@ export default function FrameworkView() {
             Records with conflicting indicators: <span className="t-num">{dist.conflicting}</span>. Records with no true indicator: <span className="t-num">{dist.unclassified}</span>.
           </p>
         )}
+      </section>
+
+      <section aria-labelledby="taxonomy-heading" className="mt-16">
+        <h2 id="taxonomy-heading" className="t-ui text-[13px] font-bold uppercase tracking-[0.1em] text-ink">
+          Taxonomy
+        </h2>
+        <div className="mt-4">
+          <TaxonomyDiagram />
+        </div>
       </section>
 
       <section aria-labelledby="cat-heading" className="mt-16">

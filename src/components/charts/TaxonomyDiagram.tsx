@@ -1,5 +1,5 @@
 /**
- * Figure 2 of the research paper: the taxonomy of poisoned skills, rebuilt as an accessible,
+ * The research paper's taxonomy of poisoned skills, rebuilt as an accessible,
  * responsive tree. Structure and labels come from src/data/taxonomy.ts (transcribed verbatim).
  *
  * Desktop: root → six category columns → subcategory lists, with drawn connectors as in the paper.
@@ -47,7 +47,6 @@ export function TaxonomyDiagram() {
     <figure ref={root} aria-labelledby="taxonomy-title" className="min-w-0 rounded-[var(--radius-lg)] border border-line bg-surface">
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-line px-5 pb-3.5 pt-4 sm:px-6">
         <div className="min-w-0">
-          <div className="t-num mb-1 text-[11.5px] text-muted">Figure {TAXONOMY.figure}</div>
           <h3 id="taxonomy-title" className="t-ui text-[16.5px] font-bold leading-snug text-ink">
             {TAXONOMY.title}
           </h3>
@@ -56,7 +55,7 @@ export function TaxonomyDiagram() {
           </p>
         </div>
         <span className="t-ui inline-flex shrink-0 items-center rounded-[4px] border border-line px-2 py-1 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
-          {TAXONOMY.source} · Figure {TAXONOMY.figure}
+          {TAXONOMY.source}
         </span>
       </header>
 

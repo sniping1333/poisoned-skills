@@ -123,11 +123,11 @@ test.describe('workspace', () => {
 });
 
 test.describe('published results', () => {
-  test('Table II from the paper is shown, labelled as published, with its totals', async ({ page }) => {
+  test('Category-sets table from the paper is shown, labelled as published, with its totals', async ({ page }) => {
     await page.goto('/findings');
     const table = page.getByRole('figure', { name: 'Most common sets of categories' });
     await table.scrollIntoViewIfNeeded();
-    await expect(table).toContainText('Research paper · Table II');
+    await expect(table).toContainText('Research paper');
     await expect(table.getByRole('row', { name: /Instruction Hijacking \+ Unsafe Command\s/ }).first()).toContainText('39 (35%)');
     await expect(table.locator('tfoot')).toContainText('110 (100%)');
     await expect(table.locator('tfoot')).toContainText('75 (100%)');
@@ -135,11 +135,11 @@ test.describe('published results', () => {
     await expect(page.getByText(/complete review of\s+340\s+flagged skills/)).toBeVisible();
   });
 
-  test('Figure 2 taxonomy shows all 29 subcategories and links each category to its records', async ({ page }) => {
+  test('Taxonomy figure shows all 29 subcategories and links each category to its records', async ({ page }) => {
     await page.goto('/framework');
     const fig = page.getByRole('figure', { name: 'Taxonomy of Poisoned Skills' });
     await fig.scrollIntoViewIfNeeded();
-    await expect(fig).toContainText('Research paper · Figure 2');
+    await expect(fig).toContainText('Research paper');
     await expect(fig.getByRole('list', { name: /^Subcategories of / })).toHaveCount(6);
     await expect(fig.locator('ul[aria-label^="Subcategories of"] > li')).toHaveCount(29);
     await expect(fig.getByRole('list', { name: 'Subcategories of Instruction Hijacking & Agent Deception' })).toContainText('Result Fabrication');
@@ -148,6 +148,26 @@ test.describe('published results', () => {
     await expect(link).toBeFocused();
     await link.press('Enter');
     await expect(page).toHaveURL(/\/manual\?.*Security\+Control\+Bypass|\/manual\?.*Security%20Control%20Bypass/);
+  });
+});
+
+test.describe('methodology', () => {
+  test('study overview figure shows the published pipeline and its exclusion steps', async ({ page }) => {
+    await page.goto('/methodology');
+    const fig = page.getByRole('figure', { name: 'Study overview' });
+    await fig.scrollIntoViewIfNeeded();
+    await expect(fig.getByRole('heading', { name: 'Step 1: Data Collection and Filtering' })).toBeVisible();
+    await expect(fig.getByRole('heading', { name: 'Step 2: Manual Review and Analysis' })).toBeVisible();
+    await expect(fig).toContainText('Flag code run without user permission');
+    await expect(fig).toContainText('Two annotators resolved 62 disagreements');
+    await expect(fig).toContainText('How severe are the potential security consequences of the identified risks?');
+    const steps = fig.getByRole('list').filter({ hasText: 'skills remaining' });
+    await expect(steps).toBeHidden();
+    await fig.getByText('Exclusion steps').click();
+    await expect(steps).toContainText('3,682 skills remaining');
+    await expect(steps).toContainText('2,500 eligible skills');
+    await fig.getByRole('link', { name: /^4,020 flagged skills from 1,271 repositories/ }).click();
+    await expect(page).toHaveURL(/\/flagged/);
   });
 });
 

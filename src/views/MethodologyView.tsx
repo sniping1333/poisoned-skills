@@ -9,6 +9,7 @@ import { EditorialPage, Pending } from '../components/research/EditorialPage';
 import { AnimatedNumber } from '../components/research/AnimatedNumber';
 import { gsap, EASE, isReducedMotion } from '../animation/motion';
 import { emitAnimation } from '../animation/events';
+import { StudyOverviewFigure } from '../components/charts/StudyOverviewFigure';
 
 interface Fact {
   value?: number;
@@ -144,6 +145,16 @@ export default function MethodologyView() {
       lede="How the research collections were assembled and examined. Each stage lists what can be verified directly from the supplied datasets; procedural descriptions are added only from approved research documentation."
       wide
     >
+      <section aria-labelledby="overview-heading" className="mb-20">
+        <h2 id="overview-heading" className="t-ui text-[13px] font-bold uppercase tracking-[0.1em] text-ink">
+          Overview
+        </h2>
+        <div className="mt-4">
+          <StudyOverviewFigure />
+        </div>
+      </section>
+
+      <h2 className="t-ui mb-6 text-[13px] font-bold uppercase tracking-[0.1em] text-ink">Stages in the supplied data</h2>
       <div ref={timeline} className="relative">
         <ol className={`relative ${horizontal ? 'grid grid-cols-8 gap-2' : 'flex flex-col gap-1 pl-2'}`} aria-label="Methodology stages">
           <span data-tl-line aria-hidden="true" className={`absolute bg-line-strong ${horizontal ? 'left-[6%] right-[6%] top-[19px] h-px origin-left' : 'bottom-4 left-[19px] top-4 w-px origin-top'}`} />

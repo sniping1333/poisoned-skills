@@ -8,7 +8,7 @@ const pub = resolve(__dirname, '../../public');
 const manifest = JSON.parse(readFileSync(resolve(pub, 'datasets/processed/manifest.json'), 'utf8')) as DatasetManifest;
 const load = <T,>(p: string): T[] => JSON.parse(readFileSync(resolve(pub, p.replace(/^\//, '')), 'utf8')).records;
 
-describe('published taxonomy (Figure 2)', () => {
+describe('published taxonomy', () => {
   it('has 6 categories and 29 subcategories, as stated in the paper', () => {
     expect(TAXONOMY.categories).toHaveLength(6);
     expect(TAXONOMY.categories.reduce((a, c) => a + c.subcategories.length, 0)).toBe(29);

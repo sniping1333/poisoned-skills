@@ -53,20 +53,19 @@ export function PublishedTable({ table, source }: { table: Table; source: string
     <figure id={table.id} aria-labelledby={captionId} className="min-w-0 rounded-[var(--radius-lg)] border border-line bg-surface">
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-line px-5 pb-3.5 pt-4 sm:px-6">
         <div className="min-w-0">
-          <div className="t-num mb-1 text-[11.5px] text-muted">Table {table.number}</div>
           <h3 id={captionId} className="t-ui text-[16.5px] font-bold leading-snug text-ink">
             {table.title}
           </h3>
         </div>
         <span className="t-ui inline-flex shrink-0 items-center rounded-[4px] border border-line px-2 py-1 text-[11.5px] font-semibold uppercase tracking-[0.08em] text-muted">
-          {source} · Table {table.number}
+          {source}
         </span>
       </header>
 
       <div className="scroll-thin overflow-x-auto px-5 sm:px-6">
         <table className="w-full min-w-[560px] border-collapse text-left">
           <caption className="sr-only">
-            Table {table.number}: {table.title}. {table.note}
+            {table.title}. {table.note}
           </caption>
           <thead>
             <tr>

@@ -1,5 +1,5 @@
 /**
- * Taxonomy of poisoned skills, as published in the research paper (Figure 2).
+ * Taxonomy of poisoned skills, as published in the research paper.
  * Labels are transcribed exactly as printed, including their capitalisation.
  * Category names are identical to the security categories recorded in the datasets.
  */
@@ -10,7 +10,6 @@ export interface TaxonomyCategory {
 
 export const TAXONOMY = {
   title: 'Taxonomy of Poisoned Skills',
-  figure: '2',
   source: 'Research paper',
   categories: [
     {

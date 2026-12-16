@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CATEGORY_SETS_TABLE as T, PUBLISHED_REVIEW } from '../../src/data/published';
 
-describe('published Table II (most common sets of categories)', () => {
+describe('published table: most common sets of categories', () => {
   const sum = (k: 'poisoned' | 'conditional' | 'total') => T.rows.reduce((a, r) => a + r[k].count, 0);
 
   it('columns add up to the published totals', () => {

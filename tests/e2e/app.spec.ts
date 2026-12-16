@@ -151,6 +151,23 @@ test.describe('published results', () => {
   });
 });
 
+test.describe('severity figures', () => {
+  test('severity ranks group misspelled rank 8 labels and severity cells open matching records', async ({ page }) => {
+    await page.goto('/findings');
+    const ranking = page.locator('#fig-ranking');
+    await ranking.scrollIntoViewIfNeeded();
+    await expect(ranking).toContainText('8. Transaction Manipulation');
+    await expect(ranking).toContainText('125');
+
+    const grid = page.getByRole('grid', { name: 'Security category by severity rank' });
+    await grid.scrollIntoViewIfNeeded();
+    await grid.getByRole('gridcell', { name: 'Sensitive Data Exposure & Exfiltration, Rank 7: 23 records' }).click();
+    await page.getByRole('button', { name: 'Explore 23 records' }).click();
+    await expect(page).toHaveURL(/\/manual\?/);
+    await expect(page.getByText(/Showing\s+1–23\s+of\s+23/)).toBeVisible();
+  });
+});
+
 test.describe('methodology', () => {
   test('study overview figure shows the published pipeline and its exclusion steps', async ({ page }) => {
     await page.goto('/methodology');

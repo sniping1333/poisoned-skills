@@ -469,6 +469,10 @@ export function HeatMatrix({
   value,
   revealKey,
   rowLabel,
+  rowContext = 'in this repository',
+  columnNoun = 'flagged category',
+  labelWidth = '13.5rem',
+  monoLabels = true,
   selected,
   onSelect,
 }: {
@@ -477,6 +481,14 @@ export function HeatMatrix({
   value: (row: string, col: string) => number;
   revealKey: string;
   rowLabel: string;
+  /** How a row is described in tooltips, e.g. "in this repository". */
+  rowContext?: string;
+  /** What the columns are, for the grid's accessible name. */
+  columnNoun?: string;
+  /** Minimum width of the row-label column. */
+  labelWidth?: string;
+  /** Row labels in the monospace face (identifiers) or the text face (names). */
+  monoLabels?: boolean;
   selected?: string | null;
   onSelect?: (row: string, col: string, count: number) => void;
 }) {
@@ -497,7 +509,7 @@ export function HeatMatrix({
   return (
     <div ref={root} className="relative" onPointerLeave={() => (setHover(null), setTip(null))}>
       <div className="scroll-thin overflow-x-auto">
-        <div role="grid" aria-label={`${rowLabel} by flagged category`} className="grid min-w-[620px] gap-[3px]" style={{ gridTemplateColumns: `minmax(13.5rem,1.7fr) repeat(${columns.length}, minmax(5rem,1fr))` }}>
+        <div role="grid" aria-label={`${rowLabel} by ${columnNoun}`} className="grid min-w-[620px] gap-[3px]" style={{ gridTemplateColumns: `minmax(${labelWidth},1.7fr) repeat(${columns.length}, minmax(${monoLabels ? '5rem' : '3.5rem'},1fr))` }}>
           <div role="row" className="contents">
             <div role="columnheader" className="t-ui self-end pb-2 text-[11.5px] font-bold uppercase tracking-[0.08em] text-muted">
               {rowLabel}
@@ -510,7 +522,7 @@ export function HeatMatrix({
           </div>
           {rows.map((r) => (
             <div role="row" key={r} className="contents">
-              <div role="rowheader" className={`t-num flex items-center justify-between gap-2 truncate pr-2 text-[12.5px] transition-colors ${hover?.r === r ? 'text-ink' : 'text-body'}`} title={r}>
+              <div role="rowheader" className={`${monoLabels ? 't-num' : ''} flex items-center justify-between gap-2 truncate pr-2 text-[12.5px] transition-colors ${hover?.r === r ? 'text-ink' : 'text-body'}`} title={r}>
                 <span className="truncate">{r}</span>
                 <span className="text-muted">{fmt(rowTotal(r))}</span>
               </div>
@@ -520,7 +532,7 @@ export function HeatMatrix({
                 const dim = hover !== null && hover.r !== r && hover.c !== c;
                 const show = (el: Element) => {
                   setHover({ r, c });
-                  setTip(tipFor(root.current, el, r, [`${c}`, `${fmt(v)} of ${fmt(rowTotal(r))} records in this repository (${fmtPct(v, rowTotal(r))})`]));
+                  setTip(tipFor(root.current, el, r, [`${c}`, `${fmt(v)} of ${fmt(rowTotal(r))} records ${rowContext} (${fmtPct(v, rowTotal(r))})`]));
                 };
                 return (
                   <button

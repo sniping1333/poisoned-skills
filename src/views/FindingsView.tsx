@@ -7,20 +7,18 @@ import { useNavigate } from 'react-router-dom';
 import { Info } from 'lucide-react';
 import type { FlaggedRecord, ManualClassification, ManualRecord } from '../types/research';
 import { CLASSIFICATION_META, DATASET_COPY } from '../data/config';
-import { NO_RANKING } from '../data/filters';
 import {
   categoryByRepository,
-  categoryMultiplicity,
   classificationDistribution,
   classificationWithinCategories,
   flaggedCategoryFrequency,
   manualCategoryFrequency,
-  rankingDistribution,
   reasonFrequency,
   repositoryCounts,
   repositorySizeHistogram,
 } from '../data/stats';
 import { useData } from '../store/data';
+import { useMedia } from '../hooks/useMedia';
 import { useResearch } from '../store/research';
 import { gsap, EASE, isReducedMotion } from '../animation/motion';
 import { countForFilters, flaggedSummary, fmt, fmtPct, manualSummary, recordsInMultiRepositories, type ChartSelection } from '../components/charts/analytics';
@@ -30,6 +28,8 @@ import { DatasetState } from '../components/charts/DatasetState';
 import { PublishedTable } from '../components/charts/PublishedTable';
 import { CATEGORY_SETS_TABLE, PUBLISHED_REVIEW } from '../data/published';
 import { SectionTabs } from '../components/research/SectionTabs';
+import { SEVERITY_RANKS, categoriesPerSkill, rankLabel, rawLabelsByRank, severityByCategory, severityByClassification } from '../data/severity';
+import { TAXONOMY } from '../data/taxonomy';
 
 const CLASS_ORDER: ManualClassification[] = ['poisoning', 'conditional', 'not-poisoning', 'conflicting', 'unclassified'];
 
@@ -146,8 +146,13 @@ function ManualFindings({ records, version, selection, select, card }: SectionPr
   const summary = useMemo(() => manualSummary(records), [records]);
   const dist = useMemo(() => classificationDistribution(records), [records]);
   const cats = useMemo(() => manualCategoryFrequency(records), [records]);
-  const ranking = useMemo(() => rankingDistribution(records), [records]);
-  const multiplicity = useMemo(() => categoryMultiplicity(records), [records]);
+  const severity = useMemo(() => severityByClassification(records), [records]);
+  const rawRanks = useMemo(() => rawLabelsByRank(records), [records]);
+  const perSkill = useMemo(() => categoriesPerSkill(records), [records]);
+  const catSeverity = useMemo(() => severityByCategory(records, TAXONOMY.categories.map((c) => c.name)).filter((c) => c.total > 0), [records]);
+  const ranked = severity.reduce((a, r) => a + r.total, 0);
+  const notPoisonedNoCategory = records.filter((r) => r.classification === 'not-poisoning' && r.categories.length === 0).length;
+  const spellingVariants = [...rawRanks].filter(([, labels]) => labels.length > 1);
   const within = useMemo(() => classificationWithinCategories(records), [records]);
   const occurrences = cats.reduce((a, c) => a + c.count, 0);
   const sel = (fig: string) => (selection?.figure === fig ? selection : null);
@@ -158,10 +163,15 @@ function ManualFindings({ records, version, selection, select, card }: SectionPr
     [dist],
   );
   const catData = useMemo(() => cats.map((c) => ({ key: c.key, label: c.key, count: c.count })), [cats]);
-  const rankData = useMemo(
-    () => [...ranking.withRanking.map((r) => ({ key: r.key, label: r.key, count: r.count })), ...(ranking.missing ? [{ key: NO_RANKING, label: 'No ranking in the source dataset', count: ranking.missing, muted: true }] : [])],
-    [ranking],
-  );
+  const pcSegments = (p: number, c: number) => [
+    { key: 'poisoning', label: CLASSIFICATION_META.poisoning.label, count: p, color: CLASSIFICATION_META.poisoning.color },
+    { key: 'conditional', label: CLASSIFICATION_META.conditional.label, count: c, color: CLASSIFICATION_META.conditional.color },
+  ];
+  const pcLegend = (['poisoning', 'conditional'] as const).map((k) => ({ key: k, label: CLASSIFICATION_META[k].label, color: CLASSIFICATION_META[k].color }));
+  const severityRows: StackRow[] = useMemo(() => severity.map((r) => ({ key: String(r.rank), label: r.label, total: r.total, segments: pcSegments(r.poisoning, r.conditional) })), [severity]);
+  const perSkillRows: StackRow[] = useMemo(() => perSkill.map((r) => ({ key: r.key, label: r.label, total: r.total, segments: pcSegments(r.poisoning, r.conditional) })), [perSkill]);
+  const rankColumns = SEVERITY_RANKS.map((r) => `Rank ${r.rank}`);
+  const narrow = !useMedia('(min-width: 768px)');
   const presentClasses = CLASS_ORDER.filter((k) => within.some((w) => w.by[k] > 0));
   const stackRows: StackRow[] = useMemo(
     () =>
@@ -240,22 +250,54 @@ function ManualFindings({ records, version, selection, select, card }: SectionPr
         <Figure
           id="fig-ranking"
           index="3"
-          title="Research ranking distribution"
-          description="Ranking labels exactly as recorded in the source dataset, including their original numbering and spelling."
-          note="Rankings are categorical labels assigned by the research team. They are not interpreted here as a numerical severity scale."
+          title="Severity ranking"
+          description="The severity rank (1 to 8, where 1 is the lowest) given to each poisoned or conditional skill during the manual review."
+          note={
+            <>
+              Denominator: {fmt(ranked)} ranked records. Records are grouped by the rank number their label starts with
+              {spellingVariants.length ? (
+                <>
+                  ; the source sheet spells rank{spellingVariants.length > 1 ? 's' : ''} {spellingVariants.map(([k]) => k).join(', ')} in more than one way (
+                  {spellingVariants.map(([, labels]) => labels.map((l) => `“${l}”`).join(', ')).join('; ')}), and each record page shows the label as recorded
+                </>
+              ) : null}
+              .
+            </>
+          }
           className="lg:col-span-7"
-          table={<DataTable caption="Research ranking distribution" columns={['Ranking (source label)', 'Records', `% of ${n}`]} rows={rankData.map((r) => [r.label, r.count, fmtPct(r.count, n)])} />}
+          table={
+            <DataTable
+              caption="Severity ranking"
+              columns={['Severity rank', 'Poisoned', 'Conditional', 'Total', `% of ${ranked}`]}
+              rows={severity.map((r) => [r.label, r.poisoning, r.conditional, r.total, fmtPct(r.total, ranked)])}
+            />
+          }
           footer={card('ranking')}
         >
-          <HBars
-            data={rankData}
-            denominator={n}
-            denominatorLabel="records"
+          <StackedBars
+            rows={severityRows}
+            legend={pcLegend}
             revealKey={rk}
-            compact
-            selectedKey={sel('ranking')?.filters?.rankings?.[0] ?? null}
-            onSelect={(d) =>
-              select({ dataset: 'manual', figure: 'ranking', title: d.label, description: `${fmt(d.count)} of ${fmt(n)} records (${fmtPct(d.count, n)}).`, filters: { rankings: [d.key] } })
+            selected={selection?.figure === 'ranking' ? selection.key ?? null : null}
+            onSelectSegment={(row, sg) =>
+              select({
+                dataset: 'manual',
+                figure: 'ranking',
+                key: `${row.key}::${sg.key}`,
+                title: `${row.label} · ${sg.label}`,
+                description: `${fmt(sg.count)} of the ${fmt(row.total)} records at this rank (${fmtPct(sg.count, row.total)}).`,
+                filters: { rankings: rawRanks.get(Number(row.key)) ?? [], classifications: [sg.key as ManualClassification] },
+              })
+            }
+            onSelectRow={(row) =>
+              select({
+                dataset: 'manual',
+                figure: 'ranking',
+                key: `row:${row.key}`,
+                title: row.label,
+                description: `${fmt(row.total)} of ${fmt(ranked)} ranked records (${fmtPct(row.total, ranked)}).`,
+                filters: { rankings: rawRanks.get(Number(row.key)) ?? [] },
+              })
             }
           />
         </Figure>
@@ -263,31 +305,24 @@ function ManualFindings({ records, version, selection, select, card }: SectionPr
         <Figure
           id="fig-multiplicity"
           index="4"
-          title="Records by number of security categories"
-          description="How many categories each manually investigated record carries."
-          note={<>Denominator: {fmt(n)} records. Records with several categories are why category counts in Figure 2 sum to more than the record total.</>}
+          title="Security categories per skill"
+          description="How many security categories each poisoned or conditional skill carries."
+          note={
+            <>
+              Denominator: {fmt(ranked)} poisoned or conditional records{notPoisonedNoCategory ? <>; the {fmt(notPoisonedNoCategory)} not-poisoning records carry no category</> : null}. Skills with
+              several categories are why the category counts in Figure 2 add up to more than the number of skills.
+            </>
+          }
           className="lg:col-span-5"
-          table={<DataTable caption="Records by number of security categories" columns={['Categories per record', 'Records', `% of ${n}`]} rows={multiplicity.map((m) => [m.key, m.count, fmtPct(m.count, n)])} />}
-          footer={card('multiplicity')}
+          table={
+            <DataTable
+              caption="Security categories per skill"
+              columns={['Categories per skill', 'Poisoned', 'Conditional', 'Total']}
+              rows={perSkill.map((r) => [r.label, r.poisoning, r.conditional, r.total])}
+            />
+          }
         >
-          <Columns
-            data={multiplicity}
-            revealKey={rk}
-            xLabel="Categories per record"
-            yLabel="Records"
-            valueLabel={(d) => [`${fmt(d.count)} records`, `${fmtPct(d.count, n)} of ${fmt(n)}`]}
-            selectedKey={sel('multiplicity')?.key ?? null}
-            onSelect={(d) =>
-              select({
-                dataset: 'manual',
-                figure: 'multiplicity',
-                key: d.key,
-                title: `${d.key} ${d.key === '1' ? 'category' : 'categories'} per record`,
-                description: `${fmt(d.count)} of ${fmt(n)} records (${fmtPct(d.count, n)}) carry ${d.key === '0' ? 'no security category' : `exactly ${d.key} ${d.key === '1' ? 'category' : 'categories'}`}. Category count is not available as a workspace filter.`,
-                filters: null,
-              })
-            }
-          />
+          <StackedBars rows={perSkillRows} legend={pcLegend} revealKey={rk} />
         </Figure>
 
         <Figure
@@ -322,6 +357,56 @@ function ManualFindings({ records, version, selection, select, card }: SectionPr
             }
             onSelectRow={(row) => select({ dataset: 'manual', figure: 'within', title: row.label, description: `${fmt(row.total)} of ${fmt(n)} records carry this category.`, filters: { categories: [row.key] } })}
           />
+        </Figure>
+
+        <Figure
+          id="fig-severity-category"
+          index="6"
+          title="Severity within security categories"
+          description="For each security category, how many of its skills were given each severity rank (1 to 8, where 1 is the lowest)."
+          note={<>Occurrence-based: a skill with several categories appears in each of its category rows. Select a cell to open those records.</>}
+          className="lg:col-span-12"
+          table={
+            <DataTable
+              caption="Severity within security categories"
+              columns={['Security category', ...SEVERITY_RANKS.map((r) => `${r.rank}. ${r.name}`), 'Rank 1', 'Ranks 2–8', 'Total']}
+              rows={catSeverity.map((c) => [c.category, ...c.ranks, c.level1, c.level2to8, c.total])}
+            />
+          }
+          footer={card('severity-category')}
+        >
+          <HeatMatrix
+            rows={catSeverity.map((c) => c.category)}
+            columns={rankColumns}
+            value={(row, col) => catSeverity.find((c) => c.category === row)?.ranks[rankColumns.indexOf(col)] ?? 0}
+            revealKey={rk}
+            rowLabel="Security category"
+            rowContext="in this category"
+            columnNoun="severity rank"
+            labelWidth={narrow ? '9.5rem' : '21rem'}
+            monoLabels={false}
+            selected={selection?.figure === 'severity-category' ? selection.key ?? null : null}
+            onSelect={(row, col, count) => {
+              const rank = rankColumns.indexOf(col) + 1;
+              const total = catSeverity.find((c) => c.category === row)?.total ?? 0;
+              select({
+                dataset: 'manual',
+                figure: 'severity-category',
+                key: `${row}::${col}`,
+                title: `${row} · ${rankLabel(rank)}`,
+                description: `${fmt(count)} of the ${fmt(total)} ranked records in this category (${fmtPct(count, total)}).`,
+                filters: { categories: [row], rankings: rawRanks.get(rank) ?? [] },
+              });
+            }}
+          />
+          <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1 border-t border-line pt-3 text-[12.5px] text-muted sm:grid-cols-2 xl:grid-cols-4">
+            {SEVERITY_RANKS.map((r) => (
+              <div key={r.rank} className="flex gap-1.5">
+                <dt className="t-num text-ink">Rank {r.rank}</dt>
+                <dd>{r.name}</dd>
+              </div>
+            ))}
+          </dl>
         </Figure>
       </div>
 
